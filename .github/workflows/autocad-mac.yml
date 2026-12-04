@@ -1,13 +1,20 @@
-name: LibreCAD AutoCAD (macOS arm64)
+name: LibreCAD AutoCAD (macOS)
 on:
   push:
     branches:
       - theme-autocad
   workflow_dispatch:
 
+env:
+  TAG: autocad-2.2.1.6-v2
+  TITLE: "LibreCAD 2.2.1.6 - AutoCAD v2 : menus, barres d'outils, alias (Mac)"
+  NOTES: "LibreCAD 2.2.1.6 facon AutoCAD : menus et noms AutoCAD en francais, barres Dessin/Modification/Annotation/Calques, ligne de commande en bas, Espace = Entree, alias AutoCAD, F7/F8/F9, Ctrl+1, Ctrl+9, icones claires, theme sombre. Fichier arm64 = Mac Apple Silicon (natif) ; fichier x86_64 = Mac Intel, ou Apple Silicon via Rosetta."
+
 jobs:
+  # Mac Apple Silicon (natif)
   BuildMacOSArm64:
     runs-on: macos-15
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
@@ -30,7 +37,6 @@ jobs:
 
       - name: Kill XProtectBehaviorService
         run: |
-          echo Killing XProtect.
           sudo pkill -9 XProtect >/dev/null || true
 
       - name: Build and packaging
@@ -47,12 +53,65 @@ jobs:
           path: ${{github.workspace}}/LibreCAD-AutoCAD-*.dmg
           retention-days: 14
 
-      - name: Publish release (lien de telechargement public)
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete autocad-2.2.1.6-v2 --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          gh release create autocad-2.2.1.6-v2 LibreCAD-AutoCAD-2.2.1.6-v2-arm64.dmg \
-            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "LibreCAD 2.2.1.6 - AutoCAD v2 : menus, barres d'outils, alias (Mac Apple Silicon)" \
-            --notes "LibreCAD 2.2.1.6 facon AutoCAD : menus et noms AutoCAD en francais, barres Dessin/Modification/Annotation/Calques, ligne de commande en bas, Espace = Entree, alias AutoCAD, F7/F8/F9, Ctrl+1, Ctrl+9, icones claires, theme sombre."
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES" || true
+          gh release upload "$TAG" LibreCAD-AutoCAD-2.2.1.6-v2-arm64.dmg -R "$GITHUB_REPOSITORY" --clobber
+
+  # Mac Intel (fonctionne aussi sur Apple Silicon via Rosetta) : secours si pas de machine arm64 disponible
+  BuildMacOSIntel:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@main
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - name: Install Qt5
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: '5.15.*'
+          host: 'mac'
+          target: 'desktop'
+          arch: 'clang_64'
+
+      - name: update Qt5
+        run: |
+          sed -i'' -e 's:isEmpty(QMAKE_DEFAULT_LIBDIRS)|isEmpty(QMAKE_DEFAULT_INCDIRS):isEmpty("H"):' $Qt5_Dir/mkspecs/features/toolchain.prf
+          sed -i'' -e 's:error("failed to parse default search paths from compiler output"):LIBRECAD_SDK=:' $Qt5_Dir/mkspecs/features/toolchain.prf
+
+      - name: Install dependencies
+        run: |
+          rm -f /usr/local/bin/2to3
+          brew install boost
+
+      - name: Kill XProtectBehaviorService
+        run: |
+          sudo pkill -9 XProtect >/dev/null || true
+
+      - name: Build and packaging
+        run: |
+          scripts/build-osx.sh -cert=-
+          mv LibreCAD.dmg LibreCAD-AutoCAD-2.2.1.6-v2-x86_64.dmg
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: LibreCAD-AutoCAD-x86_64
+          path: ${{github.workspace}}/LibreCAD-AutoCAD-*.dmg
+          retention-days: 14
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES" || true
+          gh release upload "$TAG" LibreCAD-AutoCAD-2.2.1.6-v2-x86_64.dmg -R "$GITHUB_REPOSITORY" --clobber
