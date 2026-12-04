@@ -55,15 +55,15 @@ public:
     // ---------------------------------------------------------------------------
     // Default Settings
     // ---------------------------------------------------------------------------
-    static constexpr char const* snap_indicator    = "#FFC200";
-    static constexpr char const* background        = "Black";
-    static constexpr char const* grid              = "Gray";
-    static constexpr char const* meta_grid         = "#404040";
-    static constexpr char const* select            = "#A54747";
-    static constexpr char const* highlight         = "#739373";
-    static constexpr char const* start_handle      = "Cyan";
-    static constexpr char const* handle            = "Blue";
-    static constexpr char const* end_handle        = "Blue";
+    static constexpr char const* snap_indicator    = "#FFFFFF";
+    static constexpr char const* background        = "#212830";
+    static constexpr char const* grid              = "#6B7392";
+    static constexpr char const* meta_grid         = "#59617E";
+    static constexpr char const* select            = "#5A9BFF";
+    static constexpr char const* highlight         = "#DCE6F5";
+    static constexpr char const* start_handle      = "#00BFFF";
+    static constexpr char const* handle            = "#007FFF";
+    static constexpr char const* end_handle        = "#007FFF";
     static constexpr char const* relativeZeroColor = "Red";
 
     // Used to have RAII style GroupGuard: endGroup is called automatically whenever a unique_ptr<GroupGuard>

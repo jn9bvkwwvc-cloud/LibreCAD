@@ -125,6 +125,7 @@ RESOURCES += ../res/actions/actions.qrc
 RESOURCES += ../res/icons/icons.qrc
 RESOURCES += ../res/ui/ui.qrc
 RESOURCES += ../res/main/main.qrc
+RESOURCES += ../res/theme/theme.qrc
 RESOURCES += ../../licenses/licenses.qrc
 
 # ################################################################################

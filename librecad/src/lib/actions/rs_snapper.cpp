@@ -228,7 +228,7 @@ void RS_Snapper::init()
     snap_indicator->lines_state = RS_SETTINGS->readNumEntry("/indicator_lines_state", 1);
     snap_indicator->lines_type = RS_SETTINGS->readEntry("/indicator_lines_type", "Crosshair");
     snap_indicator->shape_state = RS_SETTINGS->readNumEntry("/indicator_shape_state", 1);
-    snap_indicator->shape_type = RS_SETTINGS->readEntry("/indicator_shape_type", "Circle");
+    snap_indicator->shape_type = RS_SETTINGS->readEntry("/indicator_shape_type", "Square");
     RS_SETTINGS->endGroup();
 
     RS_SETTINGS->beginGroup("Colors");

@@ -932,6 +932,7 @@ librecad/res/actions/actions.qrc
 librecad/res/extui/extui.qrc
 librecad/res/icons/icons.qrc
 librecad/res/main/main.qrc
+librecad/res/theme/theme.qrc
 librecad/res/ui/ui.qrc
 licenses/licenses.qrc
 )

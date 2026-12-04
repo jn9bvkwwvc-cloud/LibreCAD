@@ -39,15 +39,15 @@ public:
     /**
      * color for active item background in table
      */
-    QColor activeItemBGColor = QColor("azure");
+    QColor activeItemBGColor = QColor("#24506F");
     /**
      * color used to highlight items that matched to regexp
      */
-    QColor matchedItemColor = QColor("blue");
+    QColor matchedItemColor = QColor("#0696D7");
     /**
      * color for table's grid drawing
      */
-    QColor itemsGridColor = QColor(216, 216, 216);
+    QColor itemsGridColor = QColor("#232830");
     /**
      * mode for displaying color name
      */

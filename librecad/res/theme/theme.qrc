@@ -1,0 +1,14 @@
+<RCC version="1.0">
+<qresource prefix="/theme">
+<file>autocad-sombre.qss</file>
+<file>sombre/arrow-down.svg</file>
+<file>sombre/arrow-up.svg</file>
+<file>sombre/branch-closed.svg</file>
+<file>sombre/branch-open.svg</file>
+<file>sombre/check.svg</file>
+<file>sombre/close.svg</file>
+<file>sombre/float.svg</file>
+<file>sombre/partial.svg</file>
+<file>sombre/radio.svg</file>
+</qresource>
+</RCC>

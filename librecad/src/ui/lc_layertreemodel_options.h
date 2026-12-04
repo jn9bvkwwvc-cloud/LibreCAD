@@ -51,11 +51,11 @@ public:
     bool hideLayerTypeIcons{false};
     bool dragDropEnabled {true};
     // colors
-    QColor matchedItemColor {QColor("blue")};
-    QColor itemsGridColor {QColor(Qt::lightGray)};
-    QColor virtualLayerBgColor {QColor( 245,245,245)};
-    QColor selectedItemBgColor {QColor( 245,245,245)};
-    QColor activeLayerBgColor {QColor( "white")};
+    QColor matchedItemColor {QColor("#0696D7")};
+    QColor itemsGridColor {QColor("#232830")};
+    QColor virtualLayerBgColor {QColor("#313844")};
+    QColor selectedItemBgColor {QColor("#4A5568")};
+    QColor activeLayerBgColor {QColor("#24506F")};
     // default pens
     RS_Pen defaultPenNormal = RS_Pen(Qt::black, RS2::Width00,RS2::SolidLine);
     RS_Pen defaultPenDimensional = RS_Pen(Qt::blue, RS2::Width02,RS2::SolidLine);;

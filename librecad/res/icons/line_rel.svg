@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
+<svg fill="#e3e7ed" color="#e3e7ed"
    width="256"
    height="256"
    viewBox="0 0 72.248892 72.248892"
@@ -36,7 +36,7 @@
        id="linearGradient2849"
        inkscape:swatch="solid">
       <stop
-         style="stop-color:#000000;stop-opacity:1;"
+         style="stop-color:#e3e7ed;stop-opacity:1;"
          offset="0"
          id="stop2847" />
     </linearGradient>
@@ -91,7 +91,7 @@
        y2="46.894501" />
   </defs>
   <sodipodi:namedview
-     pagecolor="#ffffff"
+     pagecolor="#2b313b"
      bordercolor="#666666"
      borderopacity="1"
      objecttolerance="10"
@@ -125,13 +125,13 @@
      inkscape:connector-curvature="0"
      id="path5347"
      d="m 41.043829,16.277131 -9.016813,-1e-6"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.34142;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+     style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:1.34142;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
   <path
      sodipodi:nodetypes="cc"
      inkscape:connector-curvature="0"
      id="path6034"
      d="m 46.704897,32.223701 10e-7,-10.19431"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.01712;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+     style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:2.01712;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
   <circle
      style="fill:#00ff7f;fill-opacity:0;fill-rule:nonzero;stroke:url(#linearGradient2851);stroke-width:2.25778;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:1.6;stroke-opacity:1"
      id="circle4170"
@@ -171,22 +171,22 @@
      inkscape:connector-curvature="0"
      id="path6026"
      d="M 12.870716,59.529777 23.71214,48.768765"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.80019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+     style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:1.80019;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
   <path
      inkscape:connector-curvature="0"
      id="path6026-7"
      d="m 50.784914,34.303759 9.718765,-9.103502"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.56768;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+     style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:1.56768;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
   <circle
      r="5.6444449"
      cy="13.032541"
      cx="-59.368019"
      id="circle4756"
-     style="fill:#00ff7f;fill-opacity:1;fill-rule:nonzero;stroke:#000000;stroke-width:2.25778;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:1.6;stroke-opacity:1"
+     style="fill:#00ff7f;fill-opacity:1;fill-rule:nonzero;stroke:#e3e7ed;stroke-width:2.25778;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:1.6;stroke-opacity:1"
      transform="rotate(-90)" />
   <path
      inkscape:connector-curvature="0"
      id="path6032"
      d="M 26.39082,38.836584 V 23.264459"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.22983;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+     style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:2.22983;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
 </svg>

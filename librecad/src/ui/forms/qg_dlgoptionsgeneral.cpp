@@ -122,11 +122,11 @@ void QG_DlgOptionsGeneral::init()
     bool indicator_shape_state = RS_SETTINGS->readNumEntry("/indicator_shape_state", 1);
     indicator_shape_checkbox->setChecked(indicator_shape_state);
 
-    QString indicator_shape_type = RS_SETTINGS->readEntry("/indicator_shape_type", "Circle");
+    QString indicator_shape_type = RS_SETTINGS->readEntry("/indicator_shape_type", "Square");
     index = indicator_shape_combobox->findText(indicator_shape_type);
     indicator_shape_combobox->setCurrentIndex(index);
 
-    bool cursor_hiding = RS_SETTINGS->readNumEntry("/cursor_hiding", 0);
+    bool cursor_hiding = RS_SETTINGS->readNumEntry("/cursor_hiding", 1);
     cursor_hiding_checkbox->setChecked(cursor_hiding);
 
     bool hideRelativeZero = RS_SETTINGS->readNumEntry("/hideRelativeZero", 0);
@@ -140,7 +140,7 @@ void QG_DlgOptionsGeneral::init()
     QString minGridSpacing = RS_SETTINGS->readEntry("/MinGridSpacing", "10");
     cbMinGridSpacing->setCurrentIndex( cbMinGridSpacing->findText(minGridSpacing) );
 
-    int checked = RS_SETTINGS->readNumEntry("/Antialiasing");
+    int checked = RS_SETTINGS->readNumEntry("/Antialiasing", 1);
     cb_antialiasing->setChecked(checked?true:false);
 
     checked = RS_SETTINGS->readNumEntry("/Autopanning");
@@ -212,7 +212,7 @@ void QG_DlgOptionsGeneral::init()
 
     RS_SETTINGS->beginGroup("Startup");
     cbSplash->setChecked(RS_SETTINGS->readNumEntry("/ShowSplash",1)==1);
-    tab_mode_check_box->setChecked(RS_SETTINGS->readNumEntry("/TabMode", 0));
+    tab_mode_check_box->setChecked(RS_SETTINGS->readNumEntry("/TabMode", 1));
     maximize_checkbox->setChecked(RS_SETTINGS->readNumEntry("/Maximize", 0));
     left_sidebar_checkbox->setChecked(RS_SETTINGS->readNumEntry("/EnableLeftSidebar", 1));
     cad_toolbars_checkbox->setChecked(RS_SETTINGS->readNumEntry("/EnableCADToolbars", 1));

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
+<svg fill="#e3e7ed" color="#e3e7ed"
    xmlns:ns="http://creativecommons.org/ns#"
    xmlns:dc="http://purl.org/dc/elements/1.1/"
    xmlns:cc="http://web.resource.org/cc/"
@@ -42,7 +42,7 @@
   <defs
      id="defs4323" />
   <sodipodi:namedview
-     pagecolor="#ffffff"
+     pagecolor="#2b313b"
      bordercolor="#666666"
      borderopacity="1"
      objecttolerance="10"
@@ -76,9 +76,9 @@
        sodipodi:nodetypes="cccc"
        id="path2183"
        d="M 10.165534,14.698478 C 10.165534,66.62737 10.16,62.088892 10.16,62.088892 L 37.253335,62.088892 L 10.165534,14.698478 z "
-       style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.25777793;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+       style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:2.25777793;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
     <path
-       style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.25777793;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="fill:none;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:2.25777793;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        d="M 39.516648,10.182922 C 39.516648,62.111814 39.511114,57.573336 39.511114,57.573336 L 66.604449,57.573336 L 39.516648,10.182922 z "
        id="path3156"
        sodipodi:nodetypes="cccc" />
@@ -87,6 +87,6 @@
        inkscape:connector-curvature="0"
        id="path4194"
        d="M 44.030074,40.640003 L 32.73778,33.898923 L 32.73778,37.253336 L 21.44889,37.253336 L 21.44889,44.02667 L 32.73778,44.02667 L 32.73778,47.381083 L 44.030074,40.640003 z "
-       style="fill:#00ff7f;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:2.25777793;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+       style="fill:#00ff7f;fill-opacity:1;fill-rule:evenodd;stroke:#e3e7ed;stroke-width:2.25777793;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
   </g>
 </svg>

@@ -241,12 +241,12 @@ QC_ApplicationWindow::QC_ApplicationWindow()
     mdiAreaCAD->setDocumentMode(true);
 
 	RS_SETTINGS->beginGroup("/WindowOptions");
-	setTabLayout(static_cast<RS2::TabShape>(RS_SETTINGS->readNumEntry("/TabShape", RS2::Triangular)),
-		static_cast<RS2::TabPosition>(RS_SETTINGS->readNumEntry("/TabPosition", RS2::West)));
+	setTabLayout(static_cast<RS2::TabShape>(RS_SETTINGS->readNumEntry("/TabShape", RS2::Rounded)),
+		static_cast<RS2::TabPosition>(RS_SETTINGS->readNumEntry("/TabPosition", RS2::North)));
 	RS_SETTINGS->endGroup();
 
     settings.beginGroup("Startup");
-	if (settings.value("TabMode", 0).toBool()) {
+	if (settings.value("TabMode", 1).toBool()) {
 		mdiAreaCAD->setViewMode(QMdiArea::TabbedView);
 		QList<QTabBar *> tabBarList = mdiAreaCAD->findChildren<QTabBar*>();
 		QTabBar *tabBar = tabBarList.at(0);
@@ -977,8 +977,8 @@ void QC_ApplicationWindow::doArrangeWindows(RS2::SubWindowMode m, bool actuallyD
 void QC_ApplicationWindow::setTabLayout(RS2::TabShape s, RS2::TabPosition p)
 {
 	RS_SETTINGS->beginGroup("/WindowOptions");
-	int shape = s != RS2::AnyShape ? s : RS_SETTINGS->readNumEntry("/TabShape", RS2::Triangular);
-	int position = p != RS2::AnyPosition ? p : RS_SETTINGS->readNumEntry("/TabPosition", RS2::West);
+	int shape = s != RS2::AnyShape ? s : RS_SETTINGS->readNumEntry("/TabShape", RS2::Rounded);
+	int position = p != RS2::AnyPosition ? p : RS_SETTINGS->readNumEntry("/TabPosition", RS2::North);
 	RS_SETTINGS->endGroup();
 	mdiAreaCAD->setTabShape(static_cast<QTabWidget::TabShape>(shape));
 	mdiAreaCAD->setTabPosition(static_cast<QTabWidget::TabPosition>(position));
@@ -1446,14 +1446,14 @@ void QC_ApplicationWindow::initSettings()
 
     settings.beginGroup("Widgets");
 
-    int allow_style = settings.value("AllowStyle", 0).toInt();
+    int allow_style = settings.value("AllowStyle", 1).toInt();
     if (allow_style)
     {
-        QString style = settings.value("Style", "").toString();
+        QString style = settings.value("Style", "Fusion").toString();
         QApplication::setStyle(QStyleFactory::create(style));
     }
 
-    QString sheet_path = settings.value("StyleSheet", "").toString();
+    QString sheet_path = settings.value("StyleSheet", ":/theme/autocad-sombre.qss").toString();
     if (loadStyleSheet(sheet_path))
         style_sheet_path = sheet_path;
     settings.endGroup();
@@ -2084,9 +2084,9 @@ QC_MDIWindow* QC_ApplicationWindow::slotFileNew(RS_Document* doc) {
     window_list << w;
 
     RS_SETTINGS->beginGroup("/Appearance");
-    int aa = RS_SETTINGS->readNumEntry("/Antialiasing", 0);
-    int scrollbars = RS_SETTINGS->readNumEntry("/ScrollBars", 1);
-    int cursor_hiding = RS_SETTINGS->readNumEntry("/cursor_hiding", 0);
+    int aa = RS_SETTINGS->readNumEntry("/Antialiasing", 1);
+    int scrollbars = RS_SETTINGS->readNumEntry("/ScrollBars", 0);
+    int cursor_hiding = RS_SETTINGS->readNumEntry("/cursor_hiding", 1);
     RS_SETTINGS->endGroup();
 
     QG_GraphicView* view = w->getGraphicView();
@@ -3495,7 +3495,7 @@ void QC_ApplicationWindow::slotOptionsGeneral() {
     RS_SETTINGS->endGroup();
 
     RS_SETTINGS->beginGroup("/Appearance");
-    int antialiasing = RS_SETTINGS->readNumEntry("/Antialiasing");
+    int antialiasing = RS_SETTINGS->readNumEntry("/Antialiasing", 1);
     bool hideRelativeZero = RS_SETTINGS->readNumEntry("/hideRelativeZero", 0) == 1;
     RS_SETTINGS->endGroup();
 
@@ -3878,12 +3878,12 @@ void QC_ApplicationWindow::widgetOptionsDialog()
     QSettings settings;
     settings.beginGroup("Widgets");
 
-    int allow_style = settings.value("AllowStyle", 0).toInt();
+    int allow_style = settings.value("AllowStyle", 1).toInt();
     dlg.style_checkbox->setChecked(allow_style);
     dlg.style_combobox->addItems(QStyleFactory::keys());
     if (allow_style)
     {
-        QString a_style = settings.value("Style", "").toString();
+        QString a_style = settings.value("Style", "Fusion").toString();
         if (!a_style.isEmpty())
         {
             int index = dlg.style_combobox->findText(a_style);
@@ -3891,7 +3891,7 @@ void QC_ApplicationWindow::widgetOptionsDialog()
         }
     }
 
-    QString sheet_path = settings.value("StyleSheet", "").toString();
+    QString sheet_path = settings.value("StyleSheet", ":/theme/autocad-sombre.qss").toString();
     if (!sheet_path.isEmpty() && QFile::exists(sheet_path))
         dlg.stylesheet_field->setText(sheet_path);
 
