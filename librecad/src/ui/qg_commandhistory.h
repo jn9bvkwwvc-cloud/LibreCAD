@@ -39,6 +39,7 @@ class QG_CommandHistory : public QTextEdit
 
 public:
     explicit QG_CommandHistory(QWidget* parent);
+    QSize sizeHint() const override { return QSize(QTextEdit::sizeHint().width(), 70); }
 
 private slots:
 

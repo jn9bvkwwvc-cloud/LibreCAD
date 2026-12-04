@@ -5,10 +5,6 @@ on:
       - theme-autocad
   workflow_dispatch:
 
-concurrency:
-  group: autocad-mac
-  cancel-in-progress: true
-
 jobs:
   BuildMacOSArm64:
     runs-on: macos-15
@@ -42,7 +38,7 @@ jobs:
           QMAKE_OPTS: QMAKE_APPLE_DEVICE_ARCHS=arm64
         run: |
           scripts/build-osx.sh -cert=-
-          mv LibreCAD.dmg LibreCAD-AutoCAD-2.2.1.6-arm64.dmg
+          mv LibreCAD.dmg LibreCAD-AutoCAD-2.2.1.6-v2-arm64.dmg
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5
@@ -55,8 +51,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete autocad-2.2.1.6 --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          gh release create autocad-2.2.1.6 LibreCAD-AutoCAD-2.2.1.6-arm64.dmg \
+          gh release delete autocad-2.2.1.6-v2 --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create autocad-2.2.1.6-v2 LibreCAD-AutoCAD-2.2.1.6-v2-arm64.dmg \
             -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "LibreCAD 2.2.1.6 - theme AutoCAD (Mac Apple Silicon)" \
-            --notes "LibreCAD 2.2.1.6 avec interface facon AutoCAD : icones claires, theme sombre, zone de dessin AutoCAD."
+            --title "LibreCAD 2.2.1.6 - AutoCAD v2 : menus, barres d'outils, alias (Mac Apple Silicon)" \
+            --notes "LibreCAD 2.2.1.6 facon AutoCAD : menus et noms AutoCAD en francais, barres Dessin/Modification/Annotation/Calques, ligne de commande en bas, Espace = Entree, alias AutoCAD, F7/F8/F9, Ctrl+1, Ctrl+9, icones claires, theme sombre."

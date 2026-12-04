@@ -175,7 +175,7 @@ void QG_CommandEdit::keyPressEvent(QKeyEvent* e)
         processInput(text());
         break;
     case Qt::Key_Space:
-        if (RS_SETTINGS->readNumEntry("/Keyboard/EvaluateCommandOnSpace", false))
+        if (RS_SETTINGS->readNumEntry("/Keyboard/EvaluateCommandOnSpace", true))
             processInput(text());
         else if (!text().isEmpty())
             QLineEdit::keyPressEvent(e);

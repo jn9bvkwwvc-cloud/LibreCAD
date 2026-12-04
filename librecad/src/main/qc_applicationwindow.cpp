@@ -305,7 +305,34 @@ QC_ApplicationWindow::QC_ApplicationWindow()
     }
     settings.endGroup();
 
-    if (settings.value("Startup/FirstLoad", 1).toBool())
+    // Barres d'outils facon onglet "Debut" d'AutoCAD
+    {
+        const QList<QPair<QString, QStringList>> acadBars = {
+            {QString::fromUtf8("Dessin"), {"DrawLine", "DrawPolyline", "DrawCircle", "DrawArc3P",
+                "DrawLineRectangle", "DrawLinePolygonCenCor", "DrawEllipseAxis", "DrawSplinePoints",
+                "DrawHatch", "DrawPoint", "BlocksCreate", "BlocksInsert"}},
+            {QString::fromUtf8("Modification"), {"ModifyMove", "ModifyRotate", "ModifyTrim", "ModifyMirror",
+                "ModifyRound", "ModifyBevel", "ModifyScale", "ModifyStretch", "ModifyOffset",
+                "ModifyBreakDivide", "BlocksExplode", "ModifyDelete"}},
+            {QString::fromUtf8("Annotation"), {"DrawMText", "DrawText", "DimLinear", "DimAligned",
+                "DimAngular", "DimRadial", "DimDiametric", "DimArc", "DimLeader"}},
+            {QString::fromUtf8("Calques"), {"LayersAdd", "LayersEdit", "LayersToggleView",
+                "LayersToggleLock", "LayersDefreezeAll", "LayersFreezeAll"}},
+            {QString::fromUtf8("Propriétés et renseignements"), {"ModifyEntity", "ModifyAttributes",
+                "PenPick", "PenApply", "InfoDist", "InfoAngle", "InfoArea"}},
+        };
+        addToolBarBreak(Qt::TopToolBarArea);
+        int n = 0;
+        for (const auto& bar : acadBars) {
+            auto tb = new QToolBar(bar.first, this);
+            tb->setObjectName(QString("acad_toolbar_%1").arg(n++));
+            for (const auto& key : bar.second)
+                if (a_map.contains(key) && a_map[key]) tb->addAction(a_map[key]);
+            addToolBar(Qt::TopToolBarArea, tb);
+        }
+    }
+
+    if (false) // barre "DefaultCustom" remplacee par les barres AutoCAD
     {
         QStringList list;
         list << "DrawMText"
@@ -1407,8 +1434,17 @@ void QC_ApplicationWindow::initSettings()
     bool restored;
     {
         QScopedValueRollback<bool> applying(dockLayoutApplying, true);
-        restored = restoreState(settings.value("StateOfWidgets").toByteArray());
+        // disposition AutoCAD : on repart d'une disposition neuve une fois
+        const bool acadLayout = settings.value("AutoCADLayout", 0).toInt() >= 2;
+        restored = acadLayout && restoreState(settings.value("StateOfWidgets").toByteArray());
+        settings.setValue("AutoCADLayout", 2);
         if (!restored) {
+            if (auto* cat = findChild<QToolBar*>("categories_toolbar")) cat->hide();
+            if (auto* cmd = findChild<QDockWidget*>("command_dockwidget")) {
+                // ligne de commande basse, comme AutoCAD (environ 4 lignes)
+                resizeDocks({cmd}, {110}, Qt::Vertical);
+                QTimer::singleShot(1500, this, [this, cmd]() { resizeDocks({cmd}, {110}, Qt::Vertical); });
+            }
             // Set an initial width, not a persistent size constraint.
             for (QDockWidget* dock : findChildren<QDockWidget*>()) {
                 if (!dock->isFloating() && dockWidgetArea(dock) == Qt::RightDockWidgetArea)
@@ -1421,7 +1457,7 @@ void QC_ApplicationWindow::initSettings()
     requestedDockAreas[Qt::LeftDockWidgetArea] = settings.value("LeftDockArea", 0).toBool();
     requestedDockAreas[Qt::RightDockWidgetArea] = settings.value("RightDockArea", 1).toBool();
     requestedDockAreas[Qt::TopDockWidgetArea] = settings.value("TopDockArea", 0).toBool();
-    requestedDockAreas[Qt::BottomDockWidgetArea] = settings.value("BottomDockArea", 0).toBool();
+    requestedDockAreas[Qt::BottomDockWidgetArea] = settings.value("BottomDockArea", 1).toBool();
     requestedDockAreas[Qt::NoDockWidgetArea] = settings.value("FloatingDockwidgets", 0).toBool();
     for (auto it = factoryDockVisibility.cbegin(); it != factoryDockVisibility.cend(); ++it) {
         auto* dock = findChild<QDockWidget*>(it.key());

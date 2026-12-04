@@ -275,8 +275,8 @@ int main(int argc, char** argv)
     RS_DEBUG->print("main: loading translation..");
 
     settings.beginGroup("Appearance");
-    QString lang = settings.value("Language", "en").toString();
-    QString langCmd = settings.value("LanguageCmd", "en").toString();
+    QString lang = settings.value("Language", "fr").toString();
+    QString langCmd = settings.value("LanguageCmd", "fr").toString();
     settings.endGroup();
 
     RS_SYSTEM->loadTranslation(lang, langCmd);

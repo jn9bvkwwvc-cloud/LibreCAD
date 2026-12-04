@@ -103,7 +103,7 @@ void writeAliasFile(QFile& file,
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return;
     QTextStream ts(&file);
-    ts << "#LibreCAD alias v1\n\n";
+    ts << "#LibreCAD alias v1\n# AutoCAD aliases v1\n\n";
     ts << "# lines starting with # are comments\n";
     ts << "# format are:\n";
     ts << R"(# <alias>\t<command-untranslated>)" "\n";
@@ -1291,6 +1291,83 @@ void RS_Commands::updateAlias(){
     QFile f(aliasName);
     QString line;
     std::map<QString, QString> aliasList;
+
+    // Alias AutoCAD (francais et anglais), ecrits aussi dans le fichier d'alias
+    static const std::vector<std::pair<QString, QString>> autocadAliases = {
+        {"l", "line2p"},
+        {"li", "line2p"},
+        {"pl", "polyline"},
+        {"po", "polyline"},
+        {"c", "circle"},
+        {"ci", "circle"},
+        {"a", "arc3p"},
+        {"rec", "linerec"},
+        {"pol", "polygoncencor"},
+        {"el", "ellipsec2p"},
+        {"spl", "spline"},
+        {"h", "hatch"},
+        {"bh", "hatch"},
+        {"t", "mtext"},
+        {"mt", "mtext"},
+        {"te", "text"},
+        {"dt", "text"},
+        {"pt", "point"},
+        {"e", "moddelete"},
+        {"ef", "moddelete"},
+        {"d", "modmove"},
+        {"m", "modmove"},
+        {"cp", "modmove"},
+        {"co", "modmove"},
+        {"ro", "modrotate"},
+        {"eh", "modscale"},
+        {"sc", "modscale"},
+        {"mi", "modmirror"},
+        {"de", "modoffset"},
+        {"o", "modoffset"},
+        {"aj", "modtrim"},
+        {"tr", "modtrim"},
+        {"pr", "modtrim"},
+        {"ex", "modtrim"},
+        {"ra", "modfillet"},
+        {"f", "modfillet"},
+        {"cha", "modbevel"},
+        {"cf", "modbevel"},
+        {"et", "modstretch"},
+        {"s", "modstretch"},
+        {"ml", "modlengthen"},
+        {"len", "modlengthen"},
+        {"cu", "breakdivide"},
+        {"br", "breakdivide"},
+        {"j", "linejoin"},
+        {"dc", "modexplode"},
+        {"x", "modexplode"},
+        {"ch", "modproperties"},
+        {"dli", "dimlinear"},
+        {"dal", "dimaligned"},
+        {"dra", "dimradius"},
+        {"ddi", "dimdiameter"},
+        {"dan", "dimangular"},
+        {"le", "dimleader"},
+        {"z", "zoomwindow"},
+        {"ze", "zoomauto"},
+        {"zp", "zoomprevious"},
+        {"p", "zoompan"},
+        {"di", "infodistance"},
+        {"aa", "infoarea"},
+        {"an", "infoangle"},
+        {"u", "undo"},
+    };
+    for (auto const& p : autocadAliases) {
+        if (m_mainCommands.count(p.first)) continue;
+        if (m_mainCommands.count(p.second))
+            m_shortCommands[p.first] = m_mainCommands[p.second];
+        else if (m_cmdTranslation.count(p.second) && m_mainCommands.count(m_cmdTranslation[p.second]))
+            m_shortCommands[p.first] = m_mainCommands[m_cmdTranslation[p.second]];
+        else if (m_shortCommands.count(p.second))
+            m_shortCommands[p.first] = m_shortCommands[p.second];
+    }
+    bool acadMarker = false;
+
     if (f.exists()) {
 
         //alias file exists, read user defined alias
@@ -1303,6 +1380,7 @@ void RS_Commands::updateAlias(){
             while(!ts.atEnd())
             {
                 line=ts.readLine().trimmed();
+                if (line.startsWith("# AutoCAD aliases")) acadMarker = true;
                 if (line.isEmpty() || line.at(0)=='#' ) continue;
                 // Read alias
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
@@ -1316,8 +1394,16 @@ void RS_Commands::updateAlias(){
                 }
             }
         }
-    } else {
-        //alias file does no exist, create one with translated shortCommands
+    }
+    if (!f.exists() || !acadMarker) {
+        // pas de fichier, ou fichier d'une version sans alias AutoCAD : on le sauvegarde et on le regenere
+        f.close();
+        if (f.exists()) {
+            QFile::remove(aliasName + ".bak");
+            f.rename(aliasName + ".bak");
+            f.setFileName(aliasName);
+        }
+        aliasList.clear();
         writeAliasFile(f, m_shortCommands, m_mainCommands);
     }
     //update alias file with non present commands

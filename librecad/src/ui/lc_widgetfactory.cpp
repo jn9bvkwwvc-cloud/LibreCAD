@@ -413,7 +413,7 @@ void LC_WidgetFactory::createRightSidebar(QG_ActionHandler* action_handler)
         main_window->tabifyDockWidget(dock_layer, dock_pen_palette);
         main_window->tabifyDockWidget(dock_pen_palette, dock_layer_tree);
     }
-    main_window->addDockWidget(Qt::RightDockWidgetArea, dock_command);
+    main_window->addDockWidget(Qt::BottomDockWidgetArea, dock_command);
     command_widget->getDockingAction()->setText(dock_command->isFloating() ? tr("Dock") : tr("Float"));
 }
 
@@ -1007,22 +1007,307 @@ void LC_WidgetFactory::createMenus(QMenuBar* menu_bar)
     widgets_menu->addAction(a_map["InvokeMenuCreator"]);
     widgets_menu->addAction(a_map["InvokeToolbarCreator"]);
 
-    // <[~ MenuBar Layout~]>
+    // <[~ MenuBar Layout : AutoCAD ~]>
+
+    auto FR = [](const char* s) { return QString::fromUtf8(s); };
+    auto act = [this](const char* key, const QString& text) -> QAction* {
+        QAction* a = a_map.value(QString::fromLatin1(key), nullptr);
+        if (a && !text.isEmpty()) a->setText(text);
+        return a;
+    };
+    auto add = [&](QMenu* m, const char* key, const char* text) {
+        if (QAction* a = act(key, FR(text))) m->addAction(a);
+    };
+    auto dockToggle = [this](const char* name, const QString& text) -> QAction* {
+        auto* dw = main_window->findChild<QDockWidget*>(QString::fromLatin1(name));
+        if (!dw) return nullptr;
+        QAction* a = dw->toggleViewAction();
+        a->setText(text);
+        return a;
+    };
+
+    // Fichier
+    file_menu->clear();
+    file_menu->setTitle(FR("&Fichier"));
+    add(file_menu, "FileNew", "Nouveau");
+    add(file_menu, "FileNewTemplate", "Nouveau à partir d'un gabarit...");
+    add(file_menu, "FileOpen", "Ouvrir...");
+    add(file_menu, "FileClose", "Fermer");
+    add(file_menu, "FileCloseAll", "Fermer tout");
+    file_menu->addSeparator();
+    add(file_menu, "FileSave", "Enregistrer");
+    add(file_menu, "FileSaveAs", "Enregistrer sous...");
+    add(file_menu, "FileSaveAll", "Enregistrer tout");
+    sub_menu = file_menu->addMenu(QIcon(":/icons/export.svg"), FR("Exporter"));
+    sub_menu->setObjectName("Export");
+    add(sub_menu, "FilePrintPDF", "Exporter en PDF...");
+    add(sub_menu, "FileExport", "Exporter en image (PNG, JPG, SVG...)...");
+    add(sub_menu, "FileExportMakerCam", "Exporter en SVG pour la découpe (CAM)...");
+    sub_menu = file_menu->addMenu(QIcon(":/icons/import.svg"), FR("Importer"));
+    sub_menu->setObjectName("Import");
+    add(sub_menu, "DrawImage", "Image raster...");
+    add(sub_menu, "BlocksImport", "Bloc depuis un fichier...");
+    file_menu->addSeparator();
+    add(file_menu, "FilePrintPreview", "Mise en page et aperçu du tracé");
+    add(file_menu, "FilePrint", "Tracer...");
+    file_menu->addSeparator();
+    add(file_menu, "FileQuit", "Quitter");
+    file_menu->addSeparator();
+
+    // Edition
+    edit_menu->clear();
+    edit_menu->setTitle(FR("&Edition"));
+    add(edit_menu, "EditUndo", "Annuler");
+    add(edit_menu, "EditRedo", "Rétablir");
+    edit_menu->addSeparator();
+    add(edit_menu, "EditCut", "Couper");
+    add(edit_menu, "EditCopy", "Copier");
+    add(edit_menu, "EditPaste", "Coller");
+    add(edit_menu, "ModifyDeleteQuick", "Supprimer la sélection");
+    edit_menu->addSeparator();
+    add(edit_menu, "SelectAll", "Sélectionner tout");
+    add(edit_menu, "DeselectAll", "Désélectionner tout");
+    add(edit_menu, "SelectInvert", "Inverser la sélection");
+    select_menu->setTitle(FR("Outils de sélection"));
+    edit_menu->addMenu(select_menu);
+    edit_menu->addSeparator();
+    add(edit_menu, "EditKillAllActions", "Interrompre la commande (Échap)");
+
+    // Affichage
+    view_menu->clear();
+    view_menu->setTitle(FR("&Affichage"));
+    add(view_menu, "ZoomRedraw", "Redessiner");
+    sub_menu = view_menu->addMenu(QIcon(":/icons/zoom_in.svg"), FR("Zoom"));
+    add(sub_menu, "ZoomWindow", "Fenêtre");
+    add(sub_menu, "ZoomPrevious", "Précédent");
+    add(sub_menu, "ZoomAuto", "Étendu");
+    sub_menu->addSeparator();
+    add(sub_menu, "ZoomIn", "Avant");
+    add(sub_menu, "ZoomOut", "Arrière");
+    add(view_menu, "ZoomPan", "Panoramique");
+    view_menu->addSeparator();
+    add(view_menu, "ViewGrid", "Grille");
+    add(view_menu, "ViewDraft", "Mode brouillon");
+    view_menu->addSeparator();
+    if (QAction* a = dockToggle("command_dockwidget", FR("Ligne de commande"))) {
+        a->setShortcut(QKeySequence("Ctrl+9"));
+        view_menu->addAction(a);
+    }
+    dockwidgets_menu->setTitle(FR("Palettes"));
+    view_menu->addMenu(dockwidgets_menu);
+    toolbars_menu->setTitle(FR("Barres d'outils"));
+    view_menu->addMenu(toolbars_menu);
+    dockareas_menu->setTitle(FR("Zones d'ancrage"));
+    view_menu->addMenu(dockareas_menu);
+    add(view_menu, "RedockWidgets", "Réancrer les palettes");
+    view_menu->addSeparator();
+    add(view_menu, "ViewStatusBar", "Barre d'état");
+    add(view_menu, "Fullscreen", "Plein écran");
+
+    // Insertion
+    QMenu* insert_menu = new QMenu(FR("&Insertion"), menu_bar);
+    insert_menu->setObjectName("insert_menu");
+    add(insert_menu, "BlocksInsert", "Bloc...");
+    add(insert_menu, "BlocksImport", "Bloc depuis un fichier...");
+    add(insert_menu, "DrawImage", "Image raster...");
+    insert_menu->addSeparator();
+    if (QAction* a = dockToggle("library_dockwidget", FR("Bibliothèque de blocs")))
+        insert_menu->addAction(a);
+    if (QAction* a = dockToggle("block_dockwidget", FR("Liste des blocs")))
+        insert_menu->addAction(a);
+
+    // Format
+    QMenu* format_menu = new QMenu(FR("F&ormat"), menu_bar);
+    format_menu->setObjectName("format_menu");
+    if (QAction* a = dockToggle("layer_tree_dockwidget", FR("Gestionnaire des propriétés des calques")))
+        format_menu->addAction(a);
+    else if (QAction* a2 = dockToggle("layer_dockwidget", FR("Gestionnaire des propriétés des calques")))
+        format_menu->addAction(a2);
+    sub_menu = format_menu->addMenu(QIcon(":/icons/layer_add.svg"), FR("Outils de calque"));
+    add(sub_menu, "LayersAdd", "Nouveau calque...");
+    add(sub_menu, "LayersEdit", "Propriétés du calque...");
+    add(sub_menu, "LayersRemove", "Supprimer le calque");
+    sub_menu->addSeparator();
+    add(sub_menu, "LayersToggleView", "Activer / désactiver le calque");
+    add(sub_menu, "LayersToggleLock", "Verrouiller / déverrouiller le calque");
+    add(sub_menu, "LayersTogglePrint", "Tracer / ne pas tracer le calque");
+    add(sub_menu, "LayersToggleConstruction", "Calque de construction");
+    sub_menu->addSeparator();
+    add(sub_menu, "LayersDefreezeAll", "Afficher tous les calques");
+    add(sub_menu, "LayersFreezeAll", "Masquer tous les calques");
+    add(sub_menu, "LayersUnlockAll", "Déverrouiller tous les calques");
+    add(sub_menu, "LayersLockAll", "Verrouiller tous les calques");
+    sub_menu->addSeparator();
+    add(sub_menu, "LayersExportSelected", "Exporter les calques sélectionnés...");
+    add(sub_menu, "LayersExportVisible", "Exporter les calques visibles...");
+    format_menu->addSeparator();
+    add(format_menu, "OptionsDrawing", "Unités, styles de cote et format papier...");
+
+    // Outils
+    tools_menu->clear();
+    tools_menu->setTitle(FR("O&utils"));
+    order_menu->setTitle(FR("Ordre de tracé"));
+    add(order_menu, "OrderTop", "Mettre au premier plan");
+    add(order_menu, "OrderBottom", "Mettre à l'arrière-plan");
+    add(order_menu, "OrderRaise", "Placer au-dessus de l'objet");
+    add(order_menu, "OrderLower", "Placer au-dessous de l'objet");
+    tools_menu->addMenu(order_menu);
+    info_menu->setTitle(FR("Renseignements"));
+    add(info_menu, "InfoDist", "Distance");
+    add(info_menu, "InfoDist2", "Distance objet - point");
+    add(info_menu, "InfoAngle", "Angle");
+    add(info_menu, "InfoArea", "Aire");
+    add(info_menu, "InfoTotalLength", "Longueur totale de la sélection");
+    add(info_menu, "InfoInside", "Point dans un contour");
+    tools_menu->addMenu(info_menu);
+    plugins_menu->setTitle(FR("Extensions"));
+    tools_menu->addMenu(plugins_menu);
+    add(tools_menu, "ToolRegenerateDimensions", "Régénérer les cotes");
+    tools_menu->addSeparator();
+    sub_menu = tools_menu->addMenu(FR("Personnaliser"));
+    add(sub_menu, "InvokeMenuCreator", "Créer un menu...");
+    add(sub_menu, "InvokeToolbarCreator", "Créer une barre d'outils...");
+    add(sub_menu, "WidgetOptions", "Options de l'interface...");
+    add(sub_menu, "DeviceOptions", "Options du périphérique...");
+    add(sub_menu, "ReloadStyleSheet", "Recharger la feuille de style");
+    tools_menu->addSeparator();
+    add(tools_menu, "OptionsGeneral", "Options...");
+
+    // Dessin
+    QMenu* draw_menu = new QMenu(FR("&Dessin"), menu_bar);
+    draw_menu->setObjectName("draw_menu");
+    add(draw_menu, "DrawLine", "Ligne");
+    add(draw_menu, "DrawPolyline", "Polyligne");
+    add(draw_menu, "DrawLinePolygonCenCor", "Polygone");
+    add(draw_menu, "DrawLineRectangle", "Rectangle");
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/arc_3_points.svg"), FR("Arc"));
+    add(sub_menu, "DrawArc3P", "3 points");
+    add(sub_menu, "DrawArc", "Centre, départ, angles");
+    add(sub_menu, "DrawArcTangential", "Tangent (suite)");
+    add(sub_menu, "DrawArcParallel", "Concentrique (décalé)");
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/circle.svg"), FR("Cercle"));
+    add(sub_menu, "DrawCircle", "Centre, rayon (point)");
+    add(sub_menu, "DrawCircleCR", "Centre, rayon (valeur)");
+    add(sub_menu, "DrawCircle2P", "2 points");
+    add(sub_menu, "DrawCircle2PR", "2 points, rayon");
+    add(sub_menu, "DrawCircle3P", "3 points");
+    sub_menu->addSeparator();
+    add(sub_menu, "DrawCircleTan2", "Tangent, tangent, rayon");
+    add(sub_menu, "DrawCircleTan3", "Tangent, tangent, tangent");
+    add(sub_menu, "DrawCircleTan2_1P", "Tangent, tangent, point");
+    add(sub_menu, "DrawCircleTan1_2P", "Tangent, 2 points");
+    add(sub_menu, "DrawCircleParallel", "Concentrique (décalé)");
+    add(sub_menu, "DrawCircleInscribe", "Inscrit");
+    add(sub_menu, "DrawCircleByArc", "Depuis un arc");
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/spline.svg"), FR("Spline"));
+    add(sub_menu, "DrawSplinePoints", "Points de lissage");
+    add(sub_menu, "DrawSpline", "Sommets de contrôle");
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/ellipses.svg"), FR("Ellipse"));
+    add(sub_menu, "DrawEllipseAxis", "Axe, extrémité");
+    add(sub_menu, "DrawEllipseArcAxis", "Arc elliptique");
+    add(sub_menu, "DrawEllipseCenter3Points", "Centre et 3 points");
+    add(sub_menu, "DrawEllipse4Points", "4 points");
+    add(sub_menu, "DrawEllipseFociPoint", "Foyers et point");
+    add(sub_menu, "DrawEllipseInscribe", "Inscrite");
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/create_block.svg"), FR("Bloc"));
+    add(sub_menu, "BlocksCreate", "Créer...");
+    add(sub_menu, "BlocksInsert", "Insérer...");
+    add(sub_menu, "BlocksEdit", "Modifier le bloc");
+    add(sub_menu, "BlocksSave", "Enregistrer le bloc (WBLOC)...");
+    add(draw_menu, "DrawPoint", "Point");
+    add(draw_menu, "DrawHatch", "Hachures...");
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/text.svg"), FR("Texte"));
+    add(sub_menu, "DrawMText", "Texte multiligne...");
+    add(sub_menu, "DrawText", "Texte sur une ligne...");
+    draw_menu->addSeparator();
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/line.svg"), FR("Autres lignes"));
+    sub_menu->addActions(line_actions);
+    sub_menu = draw_menu->addMenu(QIcon(":/icons/line_freehand.svg"), FR("Courbes"));
+    sub_menu->addActions(curve_actions);
+
+    // Cotation
+    dimension_menu->clear();
+    dimension_menu->setTitle(FR("Co&tation"));
+    add(dimension_menu, "DimLinear", "Linéaire");
+    add(dimension_menu, "DimAligned", "Alignée");
+    add(dimension_menu, "DimLinearHor", "Linéaire horizontale");
+    add(dimension_menu, "DimLinearVer", "Linéaire verticale");
+    add(dimension_menu, "DimArc", "Longueur d'arc");
+    dimension_menu->addSeparator();
+    add(dimension_menu, "DimRadial", "Rayon");
+    add(dimension_menu, "DimDiametric", "Diamètre");
+    add(dimension_menu, "DimAngular", "Angulaire");
+    dimension_menu->addSeparator();
+    add(dimension_menu, "DimLeader", "Ligne de repère");
+    dimension_menu->addSeparator();
+    add(dimension_menu, "ToolRegenerateDimensions", "Régénérer les cotes");
+
+    // Modification
+    modify_menu->clear();
+    modify_menu->setTitle(FR("&Modification"));
+    add(modify_menu, "ModifyEntity", "Propriétés...");
+    add(modify_menu, "ModifyAttributes", "Calque, couleur, type de ligne...");
+    sub_menu = modify_menu->addMenu(FR("Copier les propriétés"));
+    add(sub_menu, "PenPick", "Prendre le stylo d'un objet");
+    add(sub_menu, "PenApply", "Appliquer le stylo à un objet");
+    add(sub_menu, "PenCopy", "Copier le stylo");
+    modify_menu->addSeparator();
+    add(modify_menu, "ModifyDelete", "Effacer");
+    add(modify_menu, "ModifyMove", "Déplacer / Copier");
+    add(modify_menu, "ModifyMirror", "Miroir");
+    add(modify_menu, "ModifyOffset", "Décaler");
+    add(modify_menu, "ModifyDuplicate", "Dupliquer sur place");
+    modify_menu->addSeparator();
+    add(modify_menu, "ModifyRotate", "Rotation");
+    add(modify_menu, "ModifyScale", "Échelle");
+    add(modify_menu, "ModifyStretch", "Étirer");
+    add(modify_menu, "ModifyTrimAmount", "Modifier la longueur");
+    add(modify_menu, "ModifyTrim", "Ajuster / Prolonger");
+    add(modify_menu, "ModifyTrim2", "Ajuster deux objets");
+    add(modify_menu, "ModifyBreakDivide", "Coupure");
+    add(modify_menu, "ModifyCut", "Couper en un point");
+    add(modify_menu, "ModifyLineGap", "Interruption de ligne");
+    add(modify_menu, "ModifyLineJoin", "Joindre");
+    add(modify_menu, "ModifyBevel", "Chanfrein");
+    add(modify_menu, "ModifyRound", "Raccord");
+    modify_menu->addSeparator();
+    add(modify_menu, "BlocksExplode", "Décomposer");
+    add(modify_menu, "ModifyExplodeText", "Décomposer le texte en lettres");
+    add(modify_menu, "ModifyMoveRotate", "Déplacer et pivoter");
+    add(modify_menu, "ModifyRotate2", "Double rotation");
+    add(modify_menu, "ModifyRevertDirection", "Inverser le sens");
+    sub_menu = modify_menu->addMenu(QIcon(":/icons/polylines_polyline.svg"), FR("Polyligne"));
+    sub_menu->addActions(polyline_actions);
+
+    // Fenetre, Aide
+    windows_menu->setTitle(FR("Fe&nêtre"));
+    help_menu->setTitle(FR("Aid&e"));
+
+    // Raccourcis AutoCAD
+    if (QAction* a = a_map.value("ViewGrid", nullptr))
+        a->setShortcuts({QKeySequence("F7"), QKeySequence("Ctrl+G")});
+    if (QAction* a = a_map.value("RestrictOrthogonal", nullptr))
+        a->setShortcut(QKeySequence("F8"));
+    if (QAction* a = a_map.value("SnapGrid", nullptr))
+        a->setShortcut(QKeySequence("F9"));
+    if (QAction* a = a_map.value("ModifyEntity", nullptr))
+        a->setShortcut(QKeySequence("Ctrl+1"));
+
+    // pas d'icone sur les menus de la barre (sinon l'icone remplace le titre)
+    for (QMenu* m : {dimension_menu, modify_menu, select_menu, info_menu, order_menu})
+        m->setIcon(QIcon());
 
     menu_bar->addMenu(file_menu);
-    menu_bar->addMenu(settings_menu);
     menu_bar->addMenu(edit_menu);
     menu_bar->addMenu(view_menu);
-    menu_bar->addMenu(plugins_menu);
-//    menu_bar->addMenu(select_menu);
+    menu_bar->addMenu(insert_menu);
+    menu_bar->addMenu(format_menu);
     menu_bar->addMenu(tools_menu);
-//    menu_bar->addMenu(dimension_menu);
-//    menu_bar->addMenu(modify_menu);
-//    menu_bar->addMenu(snap_menu);
-//    menu_bar->addMenu(info_menu);
-//    menu_bar->addMenu(layer_menu);
-//    menu_bar->addMenu(block_menu);
-    menu_bar->addMenu(widgets_menu);
+    menu_bar->addMenu(draw_menu);
+    menu_bar->addMenu(dimension_menu);
+    menu_bar->addMenu(modify_menu);
     menu_bar->addMenu(windows_menu);
     menu_bar->addMenu(help_menu);
+    Q_UNUSED(settings_menu);
+    Q_UNUSED(widgets_menu);
 }
