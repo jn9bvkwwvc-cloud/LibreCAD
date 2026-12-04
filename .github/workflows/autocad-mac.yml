@@ -1,0 +1,62 @@
+name: LibreCAD AutoCAD (macOS arm64)
+on:
+  push:
+    branches:
+      - theme-autocad
+  workflow_dispatch:
+
+concurrency:
+  group: autocad-mac
+  cancel-in-progress: true
+
+jobs:
+  BuildMacOSArm64:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@main
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - name: Install dependencies
+        run: |
+          rm -f /usr/local/bin/2to3
+          brew install boost qt@5
+          echo "/opt/homebrew/opt/qt@5/bin" >> $GITHUB_PATH
+
+      - name: update Qt5
+        run: |
+          sed -i'' -e 's:isEmpty(QMAKE_DEFAULT_LIBDIRS)|isEmpty(QMAKE_DEFAULT_INCDIRS):isEmpty("H"):' /opt/homebrew/opt/qt@5/mkspecs/features/toolchain.prf
+          sed -i'' -e 's:error("failed to parse default search paths from compiler output"):LIBRECAD_SDK=:' /opt/homebrew/opt/qt@5/mkspecs/features/toolchain.prf
+
+      - name: Kill XProtectBehaviorService
+        run: |
+          echo Killing XProtect.
+          sudo pkill -9 XProtect >/dev/null || true
+
+      - name: Build and packaging
+        env:
+          QMAKE_OPTS: QMAKE_APPLE_DEVICE_ARCHS=arm64
+        run: |
+          scripts/build-osx.sh -cert=-
+          mv LibreCAD.dmg LibreCAD-AutoCAD-2.2.1.6-arm64.dmg
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: LibreCAD-AutoCAD-arm64
+          path: ${{github.workspace}}/LibreCAD-AutoCAD-*.dmg
+          retention-days: 14
+
+      - name: Publish release (lien de telechargement public)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete autocad-2.2.1.6 --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create autocad-2.2.1.6 LibreCAD-AutoCAD-2.2.1.6-arm64.dmg \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "LibreCAD 2.2.1.6 - theme AutoCAD (Mac Apple Silicon)" \
+            --notes "LibreCAD 2.2.1.6 avec interface facon AutoCAD : icones claires, theme sombre, zone de dessin AutoCAD."
